@@ -1,0 +1,504 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI Variable', system-ui, -apple-system, sans-serif;
+    background-color: #120809;
+  }
+
+  html.desktop-lyrics-win,
+  html.desktop-lyrics-win body,
+  html.desktop-lyrics-win #root {
+    background-color: transparent !important;
+  }
+}
+
+/* Electron drag regions */
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* ================================================================
+   SCOPED LIQUID GLASS x ONE UI DESIGN SYSTEM
+   (Midnight Crystal dark default + .theme-frost Daylight Frost)
+   ================================================================ */
+.liquid-stage {
+  --stage-bg: #120809;
+  --lg-glass: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 52%, rgba(255, 255, 255, 0.075) 100%);
+  --lg-glass-strong: linear-gradient(155deg, rgba(28, 14, 14, 0.78) 0%, rgba(16, 8, 9, 0.72) 100%);
+  --lg-glass-pill: rgba(255, 255, 255, 0.11);
+  --lg-glass-pill-hover: rgba(255, 255, 255, 0.19);
+  --lg-glass-subtle: rgba(255, 255, 255, 0.055);
+  --lg-border: rgba(255, 255, 255, 0.16);
+  --lg-border-soft: rgba(255, 255, 255, 0.085);
+  --lg-shadow: 0 22px 52px rgba(0, 0, 0, 0.48), inset 0 1px 0.5px rgba(255, 255, 255, 0.34), inset 1px 0 0.5px rgba(255, 255, 255, 0.16), inset 0 -1px 0.5px rgba(255, 255, 255, 0.07);
+  --lg-shadow-card: 0 14px 34px rgba(0, 0, 0, 0.34), inset 0 1px 0.5px rgba(255, 255, 255, 0.26), inset 1px 0 0.5px rgba(255, 255, 255, 0.12);
+  --lg-text: #F8FAFC;
+  --lg-text-2: #DCE4F0;
+  --lg-text-muted: #A3B0C4;
+  --lg-well: rgba(255, 255, 255, 0.11);
+  --lg-card-bg: rgba(255, 255, 255, 0.038);
+  --lg-play-bg: #F8FAFC;
+  --lg-play-fg: #090C12;
+  --lg-sheen: rgba(255, 255, 255, 0.2);
+  --lg-chart-bg: rgba(8, 11, 18, 0.52);
+  --lg-modal-scrim: rgba(5, 8, 14, 0.64);
+  --lg-vinyl-shell: #0F141E;
+  --lg-eq-grid: rgba(255, 255, 255, 0.1);
+  --accent: #FABE18;
+  --accent-2: #EF3A3A;
+  --accent-soft: rgba(250, 190, 24, 0.2);
+  --accent-glow: rgba(250, 190, 24, 0.36);
+  --accent-contrast: #140806;
+  color: var(--lg-text);
+  background-color: var(--stage-bg);
+}
+
+.liquid-stage.theme-frost {
+  --stage-bg: #FAF1EB;
+  --lg-glass: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.52) 55%, rgba(255, 255, 255, 0.68) 100%);
+  --lg-glass-strong: linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 246, 241, 0.76) 100%);
+  --lg-glass-pill: rgba(255, 255, 255, 0.74);
+  --lg-glass-pill-hover: rgba(255, 255, 255, 0.94);
+  --lg-glass-subtle: rgba(15, 23, 42, 0.055);
+  --lg-border: rgba(255, 255, 255, 0.92);
+  --lg-border-soft: rgba(15, 23, 42, 0.1);
+  --lg-shadow: 0 20px 44px rgba(15, 23, 42, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.98), inset 1px 0 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+  --lg-shadow-card: 0 12px 28px rgba(15, 23, 42, 0.08), inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.74);
+  --lg-text: #0F172A;
+  --lg-text-2: #334155;
+  --lg-text-muted: #475569;
+  --lg-well: rgba(15, 23, 42, 0.09);
+  --lg-card-bg: rgba(255, 255, 255, 0.58);
+  --lg-play-bg: #0F172A;
+  --lg-play-fg: #FFFFFF;
+  --lg-sheen: rgba(255, 255, 255, 0.72);
+  --lg-chart-bg: rgba(255, 255, 255, 0.56);
+  --lg-modal-scrim: rgba(226, 236, 248, 0.56);
+  --lg-vinyl-shell: #1E293B;
+  --lg-eq-grid: rgba(15, 23, 42, 0.11);
+  --accent: #C2590A;
+  --accent-2: #DC2626;
+  --accent-soft: rgba(194, 89, 10, 0.14);
+  --accent-glow: rgba(194, 89, 10, 0.24);
+  --accent-contrast: #FFFFFF;
+}
+
+/* Core Liquid Glass 3-Tier Material Hierarchy */
+.liquid-card {
+  background: var(--lg-card-bg);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid var(--lg-border-soft);
+  transition: background 220ms ease, border-color 220ms ease, transform 240ms cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+.liquid-card:hover {
+  border-color: var(--lg-border);
+}
+
+.liquid-panel {
+  background: var(--lg-glass);
+  backdrop-filter: blur(26px) saturate(185%) brightness(1.03);
+  -webkit-backdrop-filter: blur(26px) saturate(185%) brightness(1.03);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow-card);
+  transition: background 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.liquid-dock {
+  background: var(--lg-glass-strong);
+  backdrop-filter: blur(34px) saturate(195%) brightness(1.04);
+  -webkit-backdrop-filter: blur(34px) saturate(195%) brightness(1.04);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow);
+  transition: background 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.liquid-capsule {
+  background: var(--lg-glass-pill);
+  border: 1px solid var(--lg-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  transition: background 180ms ease, transform 180ms cubic-bezier(0.22, 1.2, 0.36, 1), border-color 180ms ease;
+}
+.liquid-capsule:hover {
+  background: var(--lg-glass-pill-hover);
+}
+
+.liquid-input {
+  background: var(--lg-glass-pill);
+  border: 1px solid var(--lg-border-soft);
+  color: var(--lg-text);
+  transition: border-color 180ms ease, background 180ms ease;
+}
+.liquid-input:focus-within {
+  border-color: var(--accent);
+}
+.liquid-input::placeholder,
+.liquid-input input::placeholder {
+  color: var(--lg-text-muted);
+}
+
+/* Legacy bezel adapters remapped cleanly to Liquid Glass */
+.bezel-outer {
+  background: var(--lg-glass);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--lg-border);
+  border-radius: 24px;
+  box-shadow: var(--lg-shadow-card);
+}
+
+.bezel-inner {
+  border-radius: 22px;
+}
+
+.glass-surface {
+  background: var(--lg-glass);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow-card);
+}
+
+/* Low-GPU glass saver override */
+.liquid-stage.low-gpu .liquid-card,
+.liquid-stage.low-gpu .liquid-panel,
+.liquid-stage.low-gpu .liquid-dock,
+.liquid-stage.low-gpu .bezel-outer {
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+.liquid-stage.low-gpu .glass-sheen::after {
+  display: none;
+}
+.liquid-stage.low-gpu .ribbon-drift {
+  animation: none !important;
+}
+
+/* Interactive Specular Pointer Glint
+   Layered in @layer components so Tailwind's .fixed/.absolute utilities always win.
+   ::after sits at z-index: -1 inside an isolated stacking context so the specular
+   glint renders above the glass surface and strictly behind children without ever
+   overriding child positioning (.absolute / .fixed). */
+@layer components {
+  .glass-sheen {
+    position: relative;
+    isolation: isolate;
+  }
+}
+.glass-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(320px circle at var(--mx, 140px) var(--my, 40px), var(--lg-sheen), transparent 68%);
+  opacity: 0;
+  transition: opacity 220ms ease;
+  z-index: -1;
+}
+.glass-sheen[data-glint='1']::after {
+  opacity: 0.58;
+}
+
+/* ================================================================
+   DAYLIGHT FROST CONTRAST SAFEGUARDS
+   Ensures secondary badges/modals stay crisp in Daylight Frost
+   while preserving bright white text inside .on-media-white blocks
+   ================================================================ */
+.liquid-stage.theme-frost :where(
+  .text-white,
+  .text-white\/95,
+  .text-white\/92,
+  .text-white\/90,
+  .text-white\/85,
+  .text-white\/80,
+  .text-white\/75
+):not(.on-media-white):not(.on-media-white *) {
+  color: var(--lg-text);
+}
+
+.liquid-stage.theme-frost :where(
+  .text-white\/70,
+  .text-white\/68,
+  .text-white\/65,
+  .text-white\/62,
+  .text-white\/60
+):not(.on-media-white):not(.on-media-white *) {
+  color: var(--lg-text-2);
+}
+
+.liquid-stage.theme-frost :where(
+  .text-white\/55,
+  .text-white\/50,
+  .text-white\/45,
+  .text-white\/40,
+  .text-white\/35,
+  .text-white\/30
+):not(.on-media-white):not(.on-media-white *) {
+  color: var(--lg-text-muted);
+}
+
+.liquid-stage.theme-frost :where(
+  .border-white\/15,
+  .border-white\/14,
+  .border-white\/13,
+  .border-white\/12,
+  .border-white\/10,
+  .border-white\/\[0\.08\],
+  .border-white\/\[0\.07\],
+  .border-white\/\[0\.06\]
+):not(.on-media-white):not(.on-media-white *) {
+  border-color: var(--lg-border-soft);
+}
+
+.liquid-stage.theme-frost :where(
+  .bg-white\/\[0\.025\],
+  .bg-white\/\[0\.03\],
+  .bg-white\/\[0\.04\],
+  .bg-white\/\[0\.05\],
+  .bg-white\/\[0\.06\],
+  .bg-white\/\[0\.08\],
+  .bg-white\/10
+):not(.on-media-white):not(.on-media-white *) {
+  background-color: rgba(15, 23, 42, 0.055);
+}
+
+.liquid-stage.theme-frost :where(.bg-black\/40, .bg-black\/45, .bg-black\/65):not(.on-media-white):not(.on-media-white *) {
+  background-color: rgba(255, 255, 255, 0.66);
+}
+
+/* Accent-tinted subtle pastel badge contrast in Daylight Frost */
+.liquid-stage.theme-frost :where(.text-cyan-200, .text-cyan-300):not(.on-media-white):not(.on-media-white *) {
+  color: #0369A1;
+}
+.liquid-stage.theme-frost :where(.text-emerald-200, .text-emerald-300, .text-emerald-400):not(.on-media-white):not(.on-media-white *) {
+  color: #047857;
+}
+.liquid-stage.theme-frost :where(.text-amber-200, .text-amber-300):not(.on-media-white):not(.on-media-white *) {
+  color: #B45309;
+}
+.liquid-stage.theme-frost :where(.text-rose-200, .text-rose-300):not(.on-media-white):not(.on-media-white *) {
+  color: #BE123C;
+}
+.liquid-stage.theme-frost :where(.text-fuchsia-200, .text-violet-300):not(.on-media-white):not(.on-media-white *) {
+  color: #6D28D9;
+}
+
+/* ================================================================
+   GPU MICRO-ANIMATIONS (transform & opacity only)
+   ================================================================ */
+@keyframes aether-vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vinyl-disc-spin {
+  animation: aether-vinyl-spin 8.5s linear infinite;
+  will-change: transform;
+}
+
+@keyframes aether-eq-bar {
+  0% { transform: scaleY(0.24); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(0.36); }
+}
+
+.eq-bar {
+  transform-origin: bottom center;
+  animation: aether-eq-bar 0.76s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+  will-change: transform;
+}
+.eq-bar-1 { animation-duration: 0.66s; animation-delay: -0.08s; }
+.eq-bar-2 { animation-duration: 0.84s; animation-delay: -0.38s; }
+.eq-bar-3 { animation-duration: 0.70s; animation-delay: -0.22s; }
+.eq-bar-4 { animation-duration: 0.88s; animation-delay: -0.52s; }
+.eq-bar-5 { animation-duration: 0.62s; animation-delay: -0.15s; }
+.eq-bar-6 { animation-duration: 0.78s; animation-delay: -0.44s; }
+
+.eq-paused .eq-bar {
+  animation-play-state: paused;
+  transform: scaleY(0.24) !important;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.32); }
+  72% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.animate-heart-pop {
+  animation: heart-pop 280ms cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+@keyframes heart-ring {
+  0% { transform: scale(0.6); opacity: 0.85; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.animate-heart-ring {
+  animation: heart-ring 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ribbon-drift {
+  0% { transform: translate3d(-2%, -1.5%, 0) scale(1); }
+  100% { transform: translate3d(2.5%, 2%, 0) scale(1.06); }
+}
+.ribbon-drift {
+  animation: ribbon-drift 12s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes card-enter {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.stagger-card {
+  animation: card-enter 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+
+@keyframes view-enter {
+  0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.99); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.animate-view-enter {
+  animation: view-enter 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes stamp-grade {
+  0% { opacity: 0; transform: scale(1.38); }
+  65% { opacity: 1; transform: scale(0.94); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.animate-grade-stamp {
+  animation: stamp-grade 380ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+/* Container-aware responsive grids for <main> */
+.main-stage-container {
+  container-type: inline-size;
+  container-name: mainstage;
+}
+
+.cq-recent-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+@container mainstage (min-width: 860px) {
+  .cq-recent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+}
+
+.cq-albums-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+
+@container mainstage (min-width: 540px) {
+  .cq-albums-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+@container mainstage (min-width: 800px) {
+  .cq-albums-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+@container mainstage (min-width: 1120px) {
+  .cq-albums-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.125rem;
+  }
+}
+
+/* Custom glass scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.42);
+}
+
+/* Tabular numbers & Mono font utility */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus ring matching adaptive crystal accent */
+.liquid-stage button:focus-visible,
+.liquid-stage input:focus-visible,
+.liquid-stage [role='slider']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Custom range inputs tinted dynamically via --accent */
+input[type='range'].aether-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--accent, #38BDF8) 0%,
+    var(--accent, #38BDF8) var(--range-pct, 0%),
+    var(--lg-well, rgba(255, 255, 255, 0.22)) var(--range-pct, 0%),
+    var(--lg-well, rgba(255, 255, 255, 0.22)) 100%
+  );
+  cursor: pointer;
+  outline: none;
+}
+
+input[type='range'].aether-range::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+input[type='range'].aether-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -4px;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background: var(--lg-play-bg, #ffffff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+
+input[type='range'].aether-range:hover::-webkit-slider-thumb {
+  transform: scale(1.22);
+}
+
+/* Visual reductions are controlled explicitly via .liquid-stage.low-gpu in Settings */
