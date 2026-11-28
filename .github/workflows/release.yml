@@ -1,0 +1,72 @@
+name: Release Windows & Linux
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download bundled yt-dlp.exe for Windows package
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path resources/bin | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile "resources/bin/yt-dlp.exe"
+
+      - name: Build & Package Windows x64 + Linux x64 Portable
+        shell: powershell
+        run: |
+          npm run dist:win
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/package-linux.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ver = (Get-Content package.json | ConvertFrom-Json).version
+          tar.exe -a -c -f "release/Vietify-v$ver-win-x64.zip" -C "release" Vietify
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item "release/Vietify-v$ver-win-x64.zip", "release/Vietify-v$ver-linux-x64.tar.gz"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Vietify v1.0.0 — Windows & Linux Portable
+          files: |
+            release/Vietify-v*.zip
+            release/Vietify-v*.tar.gz
+          body: |
+            ## Vietify v1.0.0 (Windows x64 & Linux x64 Portable)
+
+            ### Tải về & Cài đặt
+            - **Windows x64 Portable:** Tải `Vietify-v1.0.0-win-x64.zip`, giải nén toàn bộ thư mục và chạy `Vietify.exe` *(giữ nguyên `.dll`, `locales/` và `resources/` đi kèm)*.
+            - **Linux x64 Portable:** Tải `Vietify-v1.0.0-linux-x64.tar.gz`, giải nén và chạy:
+              ```bash
+              tar -xzf Vietify-v1.0.0-linux-x64.tar.gz
+              cd Vietify-linux-x64
+              ./Vietify
+              ```
+              *(Chạy `./install-desktop.sh` để thêm shortcut vào menu ứng dụng; cài `ffmpeg` qua trình quản lý gói nếu cần MP3 320kbps & xử lý Karaoke).*
+
+            ### Điểm nổi bật
+            - Giao diện Apple Liquid Glass × One UI với bộ nhận diện Đỏ – Vàng Việt Nam tự động hòa sắc theo ảnh bìa bài hát.
+            - Khám phá & BXH YouTube Music, nhập Album/Playlist trực tiếp từ URL Spotify & YouTube.
+            - Phòng thu Karaoke & Tách Beat AI kèm chấm điểm cao độ & Pitch Shift HD.
+            - Dynamic Island lời nổi Desktop, Equalizer 10 dải không độ trễ, tải MP3 320kbps kèm ID3 & `.lrc`.
+            - Tối ưu bộ nhớ RAM (`<= 300 MB` khi chạy dài ngày) và tự làm mới link stream khi để máy lâu.
