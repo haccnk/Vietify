@@ -47,7 +47,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
-          name: Vietify v1.0.0 — Windows & Linux Portable
+          name: Vietify v1.0.0
+          overwrite_files: true
           files: |
             release/Vietify-v*.zip
             release/Vietify-v*.tar.gz
@@ -62,11 +63,10 @@ jobs:
               cd Vietify-linux-x64
               ./Vietify
               ```
-              *(Chạy `./install-desktop.sh` để thêm shortcut vào menu ứng dụng; cài `ffmpeg` qua trình quản lý gói nếu cần MP3 320kbps & xử lý Karaoke).*
+              *(Chạy `./install-desktop.sh` để thêm shortcut vào menu ứng dụng; cài `ffmpeg` qua trình quản lý gói nếu cần MP3 320kbps).*
 
             ### Điểm nổi bật
             - Giao diện Apple Liquid Glass × One UI với bộ nhận diện Đỏ – Vàng Việt Nam tự động hòa sắc theo ảnh bìa bài hát.
             - Khám phá & BXH YouTube Music, nhập Album/Playlist trực tiếp từ URL Spotify & YouTube.
-            - Phòng thu Karaoke & Tách Beat AI kèm chấm điểm cao độ & Pitch Shift HD.
             - Dynamic Island lời nổi Desktop, Equalizer 10 dải không độ trễ, tải MP3 320kbps kèm ID3 & `.lrc`.
-            - Tối ưu bộ nhớ RAM (`<= 300 MB` khi chạy dài ngày) và tự làm mới link stream khi để máy lâu.
+            - Tối ưu bộ nhớ RAM (`<= 300 MB` khi chạy dài ngày) và tự làm mới link stream khi tạm dừng lâu. *(Chế độ Karaoke tạm khóa để giữ máy cấu hình nhẹ chạy ổn định.)*

@@ -6,6 +6,7 @@ import {
   FilmSlate,
   Heart,
   ListPlus,
+  LockSimple,
   MicrophoneStage,
   MoonStars,
   Pause,
@@ -24,7 +25,6 @@ import {
   TextAlignLeft,
 } from '@phosphor-icons/react';
 import { audioEngine, usePlaybackTime } from '../../audio/AudioEngine';
-import { useKaraokeStore } from '../../store/useKaraokeStore';
 import { usePlayerStore } from '../../store/usePlayerStore';
 import { cn, formatDuration, formatMs } from '../../utils/format';
 import { FrequencyVisualizer } from '../audio/FrequencyVisualizer';
@@ -66,10 +66,7 @@ export const PlayerDock: React.FC = () => {
   const currentMv = usePlayerStore((s) => s.currentMv);
   const isMvOpen = usePlayerStore((s) => s.isMvOpen);
   const openMvModal = usePlayerStore((s) => s.openMvModal);
-  const isKaraokeOpen = useKaraokeStore((s) => s.isOpen);
-  const vocalLevel = useKaraokeStore((s) => s.vocalLevel);
-  const activeBeat = useKaraokeStore((s) => s.activeBeat);
-  const toggleKaraoke = useKaraokeStore((s) => s.toggleKaraoke);
+  const settings = usePlayerStore((s) => s.settings);
   const t = usePlayerStore((s) => s.t());
 
   const { currentTimeMs, durationMs } = usePlaybackTime();
@@ -454,17 +451,20 @@ export const PlayerDock: React.FC = () => {
 
           <button
             type="button"
-            disabled={!currentTrack}
-            onClick={() => void toggleKaraoke()}
-            title={`${t.karaoke.openBtn} (K)`}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-35"
-            style={
-              isKaraokeOpen || vocalLevel < 0.98 || Boolean(activeBeat)
-                ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }
-                : { color: 'var(--lg-text-muted)' }
+            onClick={() =>
+              usePlayerStore
+                .getState()
+                .showToast(
+                  settings.language !== 'en'
+                    ? 'Tính năng Karaoke hiện đang khóa để đảm bảo hiệu năng thiết bị'
+                    : 'Karaoke mode is currently locked to protect device performance'
+                )
             }
+            title={t.karaoke.openBtn}
+            className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--lg-text-muted)] opacity-45 transition-opacity hover:opacity-75"
           >
-            <MicrophoneStage size={16} weight={isKaraokeOpen ? 'fill' : 'regular'} />
+            <MicrophoneStage size={16} weight="regular" />
+            <LockSimple size={9} weight="fill" className="absolute bottom-1 right-1" />
           </button>
 
           <button

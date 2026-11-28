@@ -6,6 +6,7 @@ import {
   Globe,
   LinkSimple,
   LockOpen,
+  LockSimple,
   MagnifyingGlass,
   MicrophoneStage,
   Minus,
@@ -16,7 +17,6 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { useGlassThemeStore } from '../../store/useGlassThemeStore';
-import { useKaraokeStore } from '../../store/useKaraokeStore';
 import { usePlayerStore } from '../../store/usePlayerStore';
 import { cn } from '../../utils/format';
 import { VietifyLogo } from '../ui/VietifyLogo';
@@ -31,19 +31,23 @@ export const Titlebar: React.FC = () => {
   const downloads = usePlayerStore((s) => s.downloads);
   const isDesktopLyricsOpen = usePlayerStore((s) => s.isDesktopLyricsOpen);
   const toggleDesktopLyrics = usePlayerStore((s) => s.toggleDesktopLyrics);
-  const isKaraokeMode = useKaraokeStore((s) => s.isOpen);
-  const karaokeSearchQuery = useKaraokeStore((s) => s.karaokeSearchQuery);
-  const openKaraoke = useKaraokeStore((s) => s.openKaraoke);
-  const closeKaraoke = useKaraokeStore((s) => s.closeKaraoke);
-  const setKaraokeSearchQuery = useKaraokeStore((s) => s.setKaraokeSearchQuery);
-  const setSongbookOpen = useKaraokeStore((s) => s.setSongbookOpen);
-  const setSongbookTab = useKaraokeStore((s) => s.setSongbookTab);
   const glassTheme = useGlassThemeStore((s) => s.glassTheme);
   const toggleGlassTheme = useGlassThemeStore((s) => s.toggleGlassTheme);
   const t = usePlayerStore((s) => s.t());
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
+
+  const notifyKaraokeLocked = () => {
+    const isVi = settings.language !== 'en';
+    usePlayerStore
+      .getState()
+      .showToast(
+        isVi
+          ? 'Tính năng Karaoke hiện đang khóa để đảm bảo hiệu năng thiết bị'
+          : 'Karaoke mode is currently locked to protect device performance'
+      );
+  };
 
   const activeDownloads = downloads.filter(
     (d) =>
@@ -68,17 +72,10 @@ export const Titlebar: React.FC = () => {
     };
   }, []);
 
-  const activeQuery = isKaraokeMode ? karaokeSearchQuery : searchQuery;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const val = activeQuery.trim();
+    const val = searchQuery.trim();
     if (!val) return;
-    if (isKaraokeMode) {
-      setSongbookOpen(true);
-      setSongbookTab('picker');
-      return;
-    }
     if (/^https?:\/\//i.test(val) || /^spotify:/i.test(val)) {
       setView('batch-url');
     } else {
@@ -92,10 +89,7 @@ export const Titlebar: React.FC = () => {
       <div className="app-no-drag flex shrink-0 items-center gap-2.5">
         <button
           type="button"
-          onClick={() => {
-            if (isKaraokeMode) void closeKaraoke(false);
-            setView('discover');
-          }}
+          onClick={() => setView('discover')}
           className="liquid-capsule glass-sheen flex h-9 items-center gap-2 rounded-full pl-1.5 pr-3.5 transition-transform active:scale-95"
         >
           <VietifyLogo
@@ -108,55 +102,32 @@ export const Titlebar: React.FC = () => {
           </span>
         </button>
 
-        {/* Segmented Music <-> Karaoke Pill with layoutId Spring */}
+        {/* Segmented Music <-> Karaoke Pill (Karaoke locked) */}
         <div className="liquid-capsule flex h-9 items-center gap-0.5 rounded-full p-1">
           <button
             type="button"
-            onClick={() => {
-              if (isKaraokeMode) void closeKaraoke(false);
-            }}
-            className={cn(
-              'relative flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold whitespace-nowrap transition-colors',
-              !isKaraokeMode ? 'text-[var(--accent-contrast)]' : 'text-[var(--lg-text-muted)] hover:text-[var(--lg-text)]'
-            )}
+            className="relative flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold whitespace-nowrap text-[var(--accent-contrast)] transition-colors"
           >
-            {!isKaraokeMode && (
-              <motion.span
-                layoutId="mode-switch-pill"
-                transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                className="absolute inset-0 rounded-full"
-                style={{
-                  background: 'var(--accent)',
-                  boxShadow: '0 4px 16px var(--accent-glow)',
-                }}
-              />
-            )}
-            <MusicNotes size={13} weight={!isKaraokeMode ? 'fill' : 'regular'} className="relative z-10" />
+            <motion.span
+              layoutId="mode-switch-pill"
+              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+              className="absolute inset-0 rounded-full"
+              style={{
+                background: 'var(--accent)',
+                boxShadow: '0 4px 16px var(--accent-glow)',
+              }}
+            />
+            <MusicNotes size={13} weight="fill" className="relative z-10" />
             <span className="relative z-10">{t.karaoke.modeMusic}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              if (!isKaraokeMode) void openKaraoke();
-            }}
-            title={`${t.karaoke.modeKaraoke} (K)`}
-            className={cn(
-              'relative flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold whitespace-nowrap transition-colors',
-              isKaraokeMode ? 'text-[var(--accent-contrast)]' : 'text-[var(--lg-text-muted)] hover:text-[var(--lg-text)]'
-            )}
+            onClick={notifyKaraokeLocked}
+            title={t.karaoke.modeKaraoke}
+            className="relative flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold whitespace-nowrap text-[var(--lg-text-muted)] opacity-55 transition-colors hover:opacity-80"
           >
-            {isKaraokeMode && (
-              <motion.span
-                layoutId="mode-switch-pill"
-                transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                className="absolute inset-0 rounded-full"
-                style={{
-                  background: 'var(--accent)',
-                  boxShadow: '0 4px 16px var(--accent-glow)',
-                }}
-              />
-            )}
+            <LockSimple size={12} weight="fill" className="relative z-10 opacity-80" />
             <MicrophoneStage size={13} weight="fill" className="relative z-10" />
             <span className="relative z-10">{t.karaoke.modeKaraoke}</span>
           </button>
@@ -172,38 +143,28 @@ export const Titlebar: React.FC = () => {
         <input
           ref={inputRef}
           type="text"
-          value={activeQuery}
-          onChange={(e) => {
-            if (isKaraokeMode) {
-              setKaraokeSearchQuery(e.target.value);
-              setSongbookOpen(true);
-              setSongbookTab('picker');
-            } else {
-              setSearchQuery(e.target.value);
-            }
-          }}
-          placeholder={isKaraokeMode ? t.karaoke.searchPlaceholder : t.search.placeholder}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={t.search.placeholder}
           className="w-full min-w-0 bg-transparent text-[12.5px] font-medium text-[var(--lg-text)] placeholder-[var(--lg-text-muted)] outline-none"
         />
-        {activeQuery && (
+        {searchQuery && (
           <button
             type="button"
-            onClick={() => (isKaraokeMode ? setKaraokeSearchQuery('') : setSearchQuery(''))}
+            onClick={() => setSearchQuery('')}
             className="text-[var(--lg-text-muted)] hover:text-[var(--lg-text)]"
           >
             <X size={13} />
           </button>
         )}
-        {!isKaraokeMode && (
-          <button
-            type="button"
-            onClick={() => setView('batch-url')}
-            title={t.nav.batchUrl}
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--lg-text-muted)] transition-colors hover:bg-[var(--lg-well)] hover:text-[var(--accent)]"
-          >
-            <LinkSimple size={14} />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setView('batch-url')}
+          title={t.nav.batchUrl}
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--lg-text-muted)] transition-colors hover:bg-[var(--lg-well)] hover:text-[var(--accent)]"
+        >
+          <LinkSimple size={14} />
+        </button>
         <kbd
           className="hidden md:inline-block shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--lg-text-muted)]"
           style={{ backgroundColor: 'var(--lg-well)' }}

@@ -5,7 +5,7 @@
 <h1 align="center">Vietify</h1>
 
 <p align="center">
-  <strong>Trình nghe nhạc & Phòng thu Karaoke AI không quảng cáo cho Desktop</strong><br/>
+  <strong>Trình nghe nhạc Desktop không quảng cáo cho Windows & Linux</strong><br/>
   Thiết kế <em>Apple Liquid Glass × One UI</em> · Bản sắc Đỏ – Vàng Việt Nam tự động hòa sắc theo ảnh bìa bài hát
 </p>
 
@@ -41,7 +41,7 @@
    ```bash
    ./install-desktop.sh
    ```
-   > **Gợi ý cho Linux:** Bản Portable đã đóng gói sẵn `yt-dlp` và runtime Electron. Để dùng tính năng chuyển đổi/tải nhạc **MP3 320kbps** và xử lý audio **Karaoke**, hãy cài thêm `ffmpeg` từ trình quản lý gói của distro:
+   > **Gợi ý cho Linux:** Bản Portable đã đóng gói sẵn `yt-dlp` và runtime Electron. Để sử dụng tính năng chuyển đổi/tải nhạc **MP3 320kbps**, hãy cài thêm `ffmpeg` từ trình quản lý gói của distro:
    > - Ubuntu / Debian: `sudo apt update && sudo apt install -y ffmpeg`
    > - Arch Linux: `sudo pacman -S ffmpeg`
    > - Fedora: `sudo dnf install ffmpeg`
@@ -54,8 +54,6 @@
   - Tự động hiển thị ca khúc thịnh hành, Top 100 Việt Nam / Quốc tế và playlist nổi bật mỗi ngày.
 - **Nhập Album / Playlist từ Spotify & YouTube URL:**
   - Dán trực tiếp link **Spotify** (Album, Playlist, Track) hoặc **YouTube / YouTube Music** vào thanh tìm kiếm hoặc mục **Nhập URL** để phát ngay hoặc tải hàng loạt.
-- **Phòng thu Karaoke & Tách Beat AI:**
-  - Chấm điểm cao độ theo thời gian thực (`MicStudioEngine` + `pitchDetector`), hỗ trợ chỉnh tông (*Pitch Shift HD*), thu âm giọng hát và tách giọng/nhạc nền AI.
 - **Dynamic Island Lời nổi Desktop:**
   - Cửa sổ nổi trong suốt dạng đảo (hỗ trợ neo **Trên Taskbar** hoặc **Đỉnh màn hình**), đĩa than xoay, thanh sóng âm mượt 60fps, kéo thả chính xác ở mọi tỷ lệ DPI và chế độ **Khóa xuyên chuột**.
 - **Trình phát DSP & Equalizer 10 dải:**
@@ -64,7 +62,7 @@
 - **Tải nhạc Offline MP3 320kbps & Lời `.lrc`:**
   - Tự động nhúng ảnh bìa Album HD, thẻ ID3 đầy đủ và đồng bộ file lời `.lrc` từ LRCLIB.
 - **Tối ưu bộ nhớ RAM (`<= 300 MB` khi chạy cả ngày):**
-  - Giới hạn LRU/TTL chặt chẽ cho mọi bộ đệm stream, ảnh bìa và tự giải phóng worker Karaoke sau khi nhàn rỗi.
+  - Giới hạn LRU/TTL chặt chẽ cho mọi bộ đệm stream, ảnh bìa và tự làm mới link stream khi tạm dừng lâu. *(Chế độ Karaoke tạm khóa ở bản phát hành để giữ máy cấu hình nhẹ luôn chạy ổn định.)*
 - **Song ngữ:** Chuyển đổi nhanh giữa **Tiếng Việt** và **English** trong Cài đặt.
 
 ---
@@ -75,7 +73,6 @@
 | --- | --- |
 | `Ctrl + K` | Focus nhanh vào thanh tìm kiếm |
 | `Space` | Phát / Tạm dừng (khi không nhập văn bản) |
-| `K` | Mở / Đóng Phòng thu Karaoke |
 | `Esc` | Đóng các hộp thoại nổi (Equalizer, Hàng chờ, Menu...) |
 | Phím Media bàn phím | Phát / Tạm dừng, Bài tiếp theo, Bài trước |
 
@@ -98,11 +95,11 @@ Vietify/
 ├── electron/            # Electron Main process, Preload IPC & các service backend
 │   ├── main.ts          # Cửa sổ chính, Dynamic Island, Tray, Media Keys, quản lý RAM
 │   ├── preload.ts       # ContextBridge API an toàn cho Renderer
-│   └── services/        # Stream resolver, Local media HTTP proxy, Karaoke AI, Lyrics, Auth
+│   └── services/        # Stream resolver, Local media HTTP proxy, Lyrics, Download, Auth
 ├── src/                 # Giao diện React 19 + TypeScript + Tailwind CSS
-│   ├── audio/           # Web Audio DSP Engine, Equalizer 10-band, Pitch Detector, Mic Studio
+│   ├── audio/           # Web Audio DSP Engine, Equalizer 10-band
 │   ├── components/      # Liquid Glass UI, Dynamic Island, PlayerDock, Studio Panel, Modals
-│   ├── store/           # Zustand stores (Player, Karaoke, Glass Theme)
+│   ├── store/           # Zustand stores (Player, Glass Theme)
 │   └── views/           # Discover, Search, Album, Artist, Library, Downloads, Settings
 ├── resources/           # Vector SVG logo, ICO đa phân giải & Promo Banner 2K
 └── scripts/             # Build & đóng gói Portable cho Windows (package-win.mjs) & Linux (package-linux.mjs)

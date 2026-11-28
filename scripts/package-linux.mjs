@@ -346,7 +346,7 @@ async function main() {
   const desktopTemplate = [
     '[Desktop Entry]',
     'Name=Vietify',
-    'Comment=Apple Liquid Glass Music Player & Karaoke Studio',
+    'Comment=Apple Liquid Glass Desktop Music Player',
     'Type=Application',
     'Categories=AudioVideo;Audio;Music;Player;',
     'StartupWMClass=vietify',
@@ -364,7 +364,7 @@ async function main() {
     'cat > "$HOME/.local/share/applications/vietify.desktop" <<EOF',
     '[Desktop Entry]',
     'Name=Vietify',
-    'Comment=Apple Liquid Glass Music Player & Karaoke Studio',
+    'Comment=Apple Liquid Glass Desktop Music Player',
     'Exec="$HERE/Vietify" %U',
     'Icon=$HERE/resources/icon.png',
     'Type=Application',

@@ -6,6 +6,7 @@ import {
   Crosshair,
   Desktop,
   FilmSlate,
+  LockSimple,
   MicrophoneStage,
   Minus,
   MusicNote,
@@ -18,7 +19,6 @@ import {
 } from '@phosphor-icons/react';
 import { audioEngine, usePlaybackTime } from '../../audio/AudioEngine';
 import { useGlassThemeStore } from '../../store/useGlassThemeStore';
-import { useKaraokeStore } from '../../store/useKaraokeStore';
 import { usePlayerStore } from '../../store/usePlayerStore';
 import { deriveCrystalThemeFromPalette, rgbToCss } from '../../utils/colorExtractor';
 import { cn, formatMs } from '../../utils/format';
@@ -45,7 +45,6 @@ export const ImmersiveLyricsModal: React.FC = () => {
   const isDesktopLyricsOpen = usePlayerStore((s) => s.isDesktopLyricsOpen);
   const currentMv = usePlayerStore((s) => s.currentMv);
   const openMvModal = usePlayerStore((s) => s.openMvModal);
-  const openKaraoke = useKaraokeStore((s) => s.openKaraoke);
   const glassTheme = useGlassThemeStore((s) => s.glassTheme);
   const t = usePlayerStore((s) => s.t());
 
@@ -255,11 +254,18 @@ export const ImmersiveLyricsModal: React.FC = () => {
             <div className="app-no-drag flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => void openKaraoke()}
-                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
-                className="liquid-capsule flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold"
+                onClick={() =>
+                  usePlayerStore
+                    .getState()
+                    .showToast(
+                      settings.language !== 'en'
+                        ? 'Tính năng Karaoke hiện đang khóa để đảm bảo hiệu năng thiết bị'
+                        : 'Karaoke mode is currently locked to protect device performance'
+                    )
+                }
+                className="liquid-capsule flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-[var(--lg-text-muted)] opacity-55 hover:opacity-80"
               >
-                <MicrophoneStage size={15} weight="fill" />
+                <LockSimple size={13} weight="fill" />
                 {t.karaoke.openBtn}
               </button>
               {currentMv && (

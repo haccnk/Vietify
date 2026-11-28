@@ -1066,25 +1066,37 @@ function registerIpcHandlers(): void {
     }
   });
 
-  // Karaoke Studio
-  ipcMain.handle('karaoke:search-beats', (_e, track: Track) => searchKaraokeBeats(track));
+  // Karaoke Studio (Locked to protect lower-spec devices from accidental heavy AI/DSP startup)
+  const KARAOKE_LOCKED = true;
+  const blockedKaraokeError = () => {
+    throw new Error('Karaoke mode is currently locked');
+  };
+  ipcMain.handle('karaoke:search-beats', (_e, track: Track) =>
+    KARAOKE_LOCKED ? [] : searchKaraokeBeats(track)
+  );
   ipcMain.handle('karaoke:resolve-beat', (_e, youtubeId: string, title: string) =>
-    resolveKaraokeBeatStream(youtubeId, title)
+    KARAOKE_LOCKED ? blockedKaraokeError() : resolveKaraokeBeatStream(youtubeId, title)
   );
   ipcMain.handle('karaoke:extract-pitch', (_e, track: Track, sourceUrl: string) =>
-    extractKaraokePitchContour(track, sourceUrl)
+    KARAOKE_LOCKED ? blockedKaraokeError() : extractKaraokePitchContour(track, sourceUrl)
   );
   ipcMain.handle('karaoke:render-pitch', (_e, sourceUrl: string, trackId: string, semitones: number) =>
-    renderKaraokeHdPitch(sourceUrl, trackId, semitones)
+    KARAOKE_LOCKED ? blockedKaraokeError() : renderKaraokeHdPitch(sourceUrl, trackId, semitones)
   );
   ipcMain.handle('karaoke:save-recording', async (_e, payload: KaraokeSaveRecordingPayload) => {
+    if (KARAOKE_LOCKED) blockedKaraokeError();
     const item = await saveKaraokeRecording(payload);
     mainWin?.webContents.send('library:updated', libraryStore.getSnapshot());
     return item;
   });
   ipcMain.handle('karaoke:list-recordings', () => libraryStore.getKaraokeRecordings());
-  ipcMain.handle('karaoke:ai-status', () => getKaraokeAiStatus());
+  ipcMain.handle('karaoke:ai-status', () =>
+    KARAOKE_LOCKED
+      ? { available: false, cuda: false, device: 'Locked', hasFcpe: false }
+      : getKaraokeAiStatus()
+  );
   ipcMain.handle('karaoke:ai-separate', async (_e, track: Track, sourceUrl: string, force?: boolean) => {
+    if (KARAOKE_LOCKED) blockedKaraokeError();
     if (aiIdleUnloadTimer) {
       clearTimeout(aiIdleUnloadTimer);
       aiIdleUnloadTimer = null;

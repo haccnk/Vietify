@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  ArrowClockwise,
   ArrowSquareOut,
   CheckCircle,
   FileText,
@@ -9,6 +8,7 @@ import {
   FolderPlus,
   Globe,
   LockOpen,
+  LockSimple,
   Microphone,
   MoonStars,
   PlugsConnected,
@@ -19,12 +19,9 @@ import {
   Sun,
   Trash,
   WarningCircle,
-  Waveform,
   YoutubeLogo,
 } from '@phosphor-icons/react';
-import { micStudioEngine } from '../audio/MicStudioEngine';
 import { useGlassThemeStore } from '../store/useGlassThemeStore';
-import { useKaraokeStore } from '../store/useKaraokeStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { YouTubeBrowserId, YouTubeVerifyResult } from '../types/music';
 import { cn } from '../utils/format';
@@ -54,95 +51,6 @@ export const SettingsView: React.FC = () => {
   const setLowGpuGlass = useGlassThemeStore((s) => s.setLowGpuGlass);
   const islandDockMode = useGlassThemeStore((s) => s.islandDockMode);
   const setIslandDockMode = useGlassThemeStore((s) => s.setIslandDockMode);
-
-  const karaokeActive = useKaraokeStore((s) => s.isOpen);
-  const aiStatus = useKaraokeStore((s) => s.aiStatus);
-  const checkAiStatus = useKaraokeStore((s) => s.checkAiStatus);
-  const micDevices = useKaraokeStore((s) => s.micDevices);
-  const selectedMicId = useKaraokeStore((s) => s.selectedMicId);
-  const micEnabled = useKaraokeStore((s) => s.micEnabled);
-  const micStarting = useKaraokeStore((s) => s.micStarting);
-  const micError = useKaraokeStore((s) => s.micError);
-  const activeMicLabel = useKaraokeStore((s) => s.activeMicLabel);
-  const refreshMicDevices = useKaraokeStore((s) => s.refreshMicDevices);
-  const probeMicDevices = useKaraokeStore((s) => s.probeMicDevices);
-  const selectMicDevice = useKaraokeStore((s) => s.selectMicDevice);
-  const enableMic = useKaraokeStore((s) => s.enableMic);
-  const disableMic = useKaraokeStore((s) => s.disableMic);
-
-  const [probingMics, setProbingMics] = useState(false);
-  const [checkingAi, setCheckingAi] = useState(false);
-  const [testingMicHere, setTestingMicHere] = useState(false);
-  const [testVu, setTestVu] = useState(0);
-  const [testNote, setTestNote] = useState('—');
-  const [testClip, setTestClip] = useState(false);
-
-  useEffect(() => {
-    void checkAiStatus();
-    void refreshMicDevices();
-    const onDeviceChange = () => {
-      void refreshMicDevices();
-    };
-    navigator.mediaDevices?.addEventListener?.('devicechange', onDeviceChange);
-    return () => {
-      navigator.mediaDevices?.removeEventListener?.('devicechange', onDeviceChange);
-    };
-  }, [checkAiStatus, refreshMicDevices]);
-
-  useEffect(() => {
-    if (!testingMicHere) {
-      setTestVu(0);
-      setTestNote('—');
-      setTestClip(false);
-      return;
-    }
-    const id = window.setInterval(() => {
-      const sample = micStudioEngine.getLastRmsState();
-      setTestVu(Math.min(1, sample.rms * 6.5));
-      setTestNote(sample.voiced && sample.noteName ? sample.noteName : '—');
-      setTestClip(sample.clipping);
-    }, 65);
-    return () => window.clearInterval(id);
-  }, [testingMicHere]);
-
-  useEffect(() => {
-    return () => {
-      if (testingMicHere && !useKaraokeStore.getState().isOpen) {
-        useKaraokeStore.getState().disableMic();
-      }
-    };
-  }, [testingMicHere]);
-
-  const handleToggleMicTest = async () => {
-    if (testingMicHere) {
-      setTestingMicHere(false);
-      if (!karaokeActive) disableMic();
-      return;
-    }
-    const targetId = selectedMicId || settings.karaokeMicDeviceId || 'default';
-    await enableMic(targetId);
-    if (useKaraokeStore.getState().micEnabled) {
-      setTestingMicHere(true);
-    }
-  };
-
-  const handleProbeMics = async () => {
-    setProbingMics(true);
-    try {
-      await probeMicDevices();
-    } finally {
-      setProbingMics(false);
-    }
-  };
-
-  const handleRefreshAi = async () => {
-    setCheckingAi(true);
-    try {
-      await checkAiStatus();
-    } finally {
-      setCheckingAi(false);
-    }
-  };
 
   const [ytBusy, setYtBusy] = useState(false);
   const [ytVerifying, setYtVerifying] = useState(false);
@@ -765,239 +673,25 @@ export const SettingsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Karaoke AI Studio & Microphone Setup */}
-      <div className="liquid-panel space-y-5 rounded-[26px] p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-[var(--lg-text)]">
-              <Microphone size={18} weight="fill" style={{ color: 'var(--accent)' }} />
-              {t.karaoke.settingsHeading}
-            </h2>
-            <p className="mt-1 text-xs text-[var(--lg-text-muted)]">{t.karaoke.settingsDesc}</p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void handleRefreshAi()}
-            disabled={checkingAi}
-            className="liquid-capsule flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[var(--lg-text)] disabled:opacity-50"
-          >
-            <ArrowClockwise size={13} className={checkingAi ? 'animate-spin' : ''} />
-            <span>{t.karaoke.aiEngineLabel}</span>
-          </button>
+      {/* Karaoke AI Studio (Locked) */}
+      <div className="liquid-panel flex flex-wrap items-center justify-between gap-3 rounded-[26px] p-6 opacity-75">
+        <div className="flex items-center gap-2.5">
+          <Microphone size={18} weight="fill" style={{ color: 'var(--accent)' }} />
+          <h2 className="text-lg font-semibold tracking-tight text-[var(--lg-text)]">
+            {t.karaoke.settingsHeading}
+          </h2>
         </div>
 
-        <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3"
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold text-[var(--lg-text-muted)]"
           style={{
             backgroundColor: 'var(--lg-glass-subtle)',
             borderColor: 'var(--lg-border-soft)',
           }}
         >
-          <div className="space-y-0.5">
-            <div className="text-xs font-medium text-[var(--lg-text)]">
-              {t.karaoke.aiEngineLabel}
-            </div>
-            <div className="text-[11px] font-mono text-[var(--lg-text-muted)]">
-              {aiStatus
-                ? `${aiStatus.modelLabel || aiStatus.device} · ${aiStatus.hasFcpe ? 'TorchFCPE ✓' : 'TorchFCPE ✕'}`
-                : '...'}
-            </div>
-          </div>
-          <div
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium',
-              aiStatus?.available && aiStatus?.cuda
-                ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
-                : aiStatus?.available
-                  ? 'border-sky-400/35 bg-sky-500/15 text-sky-300'
-                  : 'border-amber-400/35 bg-amber-500/15 text-amber-300'
-            )}
-          >
-            <CheckCircle size={13} weight="fill" />
-            <span>
-              {!aiStatus
-                ? '...'
-                : aiStatus.available && aiStatus.cuda
-                  ? t.karaoke.aiCudaReady.replace('{gpu}', aiStatus.device || 'CUDA GPU')
-                  : aiStatus.available
-                    ? t.karaoke.aiCpuReady.replace('{py}', aiStatus.device || 'CPU')
-                    : t.karaoke.aiUnavailable}
-            </span>
-          </div>
-        </div>
-
-        {/* Auto AI Separation Toggle */}
-        <div
-          className="flex items-center justify-between gap-4 border-t pt-4"
-          style={{ borderColor: 'var(--lg-border-soft)' }}
-        >
-          <div className="space-y-0.5">
-            <div className="text-sm font-medium text-[var(--lg-text)]">
-              {t.karaoke.aiAutoToggle}
-            </div>
-            <p className="text-xs text-[var(--lg-text-muted)]">{t.karaoke.aiAutoToggleDesc}</p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings.karaokeAutoAiSeparate ?? true}
-            onClick={() =>
-              void updateSettings({
-                karaokeAutoAiSeparate: !(settings.karaokeAutoAiSeparate ?? true),
-              })
-            }
-            style={
-              (settings.karaokeAutoAiSeparate ?? true)
-                ? { backgroundColor: 'var(--accent)', borderColor: 'transparent' }
-                : { backgroundColor: 'var(--lg-well)', borderColor: 'var(--lg-border-soft)' }
-            }
-            className="relative h-6 w-11 shrink-0 rounded-full border transition-colors"
-          >
-            <span
-              className={cn(
-                'block h-4 w-4 rounded-full bg-white shadow transition-transform',
-                (settings.karaokeAutoAiSeparate ?? true) ? 'translate-x-5' : 'translate-x-1'
-              )}
-            />
-          </button>
-        </div>
-
-        {/* Default Microphone Selector + Live VU */}
-        <div
-          className="space-y-3 border-t pt-4"
-          style={{ borderColor: 'var(--lg-border-soft)' }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="flex items-center gap-1.5 text-sm font-medium text-[var(--lg-text)]">
-                <Microphone size={15} weight="duotone" style={{ color: 'var(--accent)' }} />
-                <span>{t.karaoke.micDeviceLabel}</span>
-              </div>
-              {(activeMicLabel || settings.karaokeMicLabel) && (
-                <p className="mt-0.5 text-[11px] font-mono" style={{ color: 'var(--accent)' }}>
-                  {activeMicLabel || settings.karaokeMicLabel}
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void handleProbeMics()}
-                disabled={probingMics}
-                className="liquid-capsule flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[var(--lg-text)] disabled:opacity-50"
-              >
-                {probingMics ? (
-                  <SpinnerGap size={13} className="animate-spin" />
-                ) : (
-                  <ArrowClockwise size={13} />
-                )}
-                <span>{t.karaoke.micProbeBtn}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleToggleMicTest()}
-                disabled={micStarting}
-                style={
-                  !testingMicHere
-                    ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }
-                    : undefined
-                }
-                className={cn(
-                  'liquid-capsule flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold',
-                  testingMicHere && 'border-rose-400/45 bg-rose-500/20 text-rose-300'
-                )}
-              >
-                {micStarting ? (
-                  <SpinnerGap size={13} className="animate-spin" />
-                ) : (
-                  <Waveform size={13} />
-                )}
-                <span>
-                  {testingMicHere ? t.karaoke.micStopTestLabel : t.karaoke.micTestLabel}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <select
-            value={selectedMicId || settings.karaokeMicDeviceId || 'default'}
-            onChange={(e) => void selectMicDevice(e.target.value)}
-            style={{
-              backgroundColor: 'var(--lg-chart-bg)',
-              borderColor: 'var(--lg-border-soft)',
-              color: 'var(--lg-text)',
-            }}
-            className="w-full rounded-xl border px-3 py-2.5 text-xs outline-none focus:border-[var(--accent)]"
-          >
-            <option
-              value="default"
-              style={{ backgroundColor: glassTheme === 'frost' ? '#F8FAFC' : '#0D101B' }}
-            >
-              {t.karaoke.micDefaultOption}
-            </option>
-            {micDevices.map((d, idx) => (
-              <option
-                key={d.deviceId}
-                value={d.deviceId}
-                style={{ backgroundColor: glassTheme === 'frost' ? '#F8FAFC' : '#0D101B' }}
-              >
-                {d.label || `${t.karaoke.micUnknownDevice} ${idx + 1} (${d.deviceId.slice(0, 6)})`}
-              </option>
-            ))}
-          </select>
-
-          {(testingMicHere || micEnabled) && (
-            <div
-              className="flex items-center gap-3 rounded-xl border px-3.5 py-2.5"
-              style={{
-                backgroundColor: 'var(--lg-chart-bg)',
-                borderColor: 'var(--lg-border-soft)',
-              }}
-            >
-              <div className="flex-1 space-y-1">
-                <div
-                  className="h-2 w-full overflow-hidden rounded-full"
-                  style={{ backgroundColor: 'var(--lg-well)' }}
-                >
-                  <div
-                    className={cn(
-                      'h-full rounded-full transition-all duration-75',
-                      testClip
-                        ? 'bg-rose-400'
-                        : testVu > 0.72
-                          ? 'bg-amber-300'
-                          : 'bg-emerald-400'
-                    )}
-                    style={{ width: `${Math.round(testVu * 100)}%` }}
-                  />
-                </div>
-                <p className="text-[11px] text-[var(--lg-text-muted)]">
-                  {t.karaoke.micSpeakHint}
-                </p>
-              </div>
-              <div className="flex flex-col items-end">
-                <span className="text-[10px] uppercase tracking-wider text-[var(--lg-text-muted)]">
-                  Pitch
-                </span>
-                <span
-                  className="font-mono text-sm font-bold"
-                  style={{ color: 'var(--accent)' }}
-                >
-                  {testNote}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {micError && (
-            <div className="rounded-lg border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs text-rose-300">
-              {micError}
-            </div>
-          )}
-        </div>
+          <LockSimple size={13} weight="fill" />
+          <span>{settings.language !== 'en' ? 'Đang khóa' : 'Locked'}</span>
+        </span>
       </div>
 
       {/* Download Destination Folder */}
